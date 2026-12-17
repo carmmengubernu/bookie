@@ -14,7 +14,7 @@ app.get('/', (req, res) => {
 const usersRouter = require('./routes/users');
 const recipesRouter = require('./routes/recipes');
 
-app.use('/users', usersRouter);
-app.use('/recipes', recipesRouter);
+app.use('/api/users', usersRouter);
+app.use('/api/recipes', recipesRouter);
 
 app.listen(process.env.PORT || 3000, () => console.log('Server running'));
