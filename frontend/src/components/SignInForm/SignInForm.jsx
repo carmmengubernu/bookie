@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import Button from '../Button/Button';
 
 function SignInForm() {
@@ -8,6 +9,9 @@ function SignInForm() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
+  const { login } = useAuth();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || '/my-profile';
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -19,7 +23,7 @@ function SignInForm() {
     }
 
     try {
-      const res = await fetch('http://localhost:3000/users/signin', {
+      const res = await fetch('/api/users/signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -30,7 +34,10 @@ function SignInForm() {
         setError(data.message);
         return;
       }
-      navigate('/my-profile');
+
+      login(data.token, data.user);
+
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       setError('Could not connect to the server');
     }
@@ -57,7 +64,7 @@ function SignInForm() {
           <input
             id='email'
             type='email'
-            placeholder='maya.chen@email.com'
+            placeholder='my@email.com'
             className={inputClasses}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}

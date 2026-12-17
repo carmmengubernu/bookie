@@ -2,6 +2,18 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+
+function authRequired(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.replace('Bearer ', '');
+  try {
+    req.userId = jwt.verify(token, process.env.JWT_SECRET).id;
+    next();
+  } catch {
+    res.status(401).json({ message: 'Neautorizat' });
+  }
+}
 
 router.post('/signin', async (req, res) => {
   try {
@@ -24,22 +36,53 @@ router.post('/signin', async (req, res) => {
 
     const correctPassword = await bcrypt.compare(password, user.password);
     if (!correctPassword) {
-      return res.status(401).json({ message: 'Incorrect password.' });
+      return res.status(401).json({ message: 'Incorrect email or password.' });
     }
 
+    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+      expiresIn: '1d',
+    });
+
     res.status(200).json({
-      id: user.id,
-      full_name: user.full_name,
-      email: user.email,
-      location: user.location,
+      token,
+      user: {
+        id: user.id,
+        fullName: user.full_name,
+        email: user.email,
+        location: user.location,
+        createdAt: user.created_at,
+      },
     });
   } catch (error) {
     console.error(error);
 
     res.status(500).json({
       message: 'Database error',
-      error: error.message,
     });
+  }
+});
+
+router.get('/profile', authRequired, async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, full_name, email, location, about_you, created_at FROM users WHERE id = ?',
+      [req.userId],
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Utilizator inexistent' });
+    }
+    const u = rows[0];
+    res.json({
+      id: u.id,
+      fullName: u.full_name,
+      email: u.email,
+      location: u.location,
+      aboutYou: u.about_you,
+      createdAt: u.created_at,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Database error' });
   }
 });
 

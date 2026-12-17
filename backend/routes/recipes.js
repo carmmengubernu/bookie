@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 
-router.get('/', async (req, res) => {
+router.get('/recipes', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM recipes');
     res.json(rows);

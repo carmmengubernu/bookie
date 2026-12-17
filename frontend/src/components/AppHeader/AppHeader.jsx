@@ -1,15 +1,19 @@
 import React from 'react';
-import Button from '../Button/Button';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 function AppHeader() {
+  const { user } = useAuth();
+  const firstName = user.userInfo?.fullName?.split(' ')[0];
   return (
     <div className=' hidden md:flex items-center justify-between border-b border-border p-6 text-button-default-disabled-text  bg-surface'>
       <p className='label'>Your everyday cooking companion</p>
       <div className='flex flex-row gap-4 items-center'>
-        <p className='px-6 py-3 font-body text-label rounded-lg border-2 bg-surface border-button-secondary text-button-secondary-text'>
-          Hello,Maya
-        </p>
+        {user.isAuthenticated && (
+          <p className='px-6 py-3 font-body text-label rounded-lg border-2 bg-surface border-button-secondary text-button-secondary-text'>
+            Hello, {firstName}
+          </p>
+        )}
         <Link
           to='/my-profile'
           className='active cursor-pointer'>
