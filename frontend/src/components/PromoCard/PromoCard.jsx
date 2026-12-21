@@ -21,7 +21,7 @@ function PromoCard() {
         Your next favorite meal is waiting to be discovered.
       </p>
       <a
-        href='/'
+        href='/explore'
         className='text-button-default text-[14px] leading-[14px] font-semibold '>
         Explore recipes →
       </a>

@@ -3,6 +3,8 @@ const router = express.Router();
 const pool = require('../db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const sendEmail = require('../utils/sendEmail');
 
 function authRequired(req, res, next) {
   const header = req.headers.authorization || '';
@@ -11,7 +13,7 @@ function authRequired(req, res, next) {
     req.userId = jwt.verify(token, process.env.JWT_SECRET).id;
     next();
   } catch {
-    res.status(401).json({ message: 'Neautorizat' });
+    res.status(401).json({ message: 'Unauthorised' });
   }
 }
 
@@ -20,7 +22,7 @@ router.post('/signin', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Introdu emailul si parola' });
+      return res.status(400).json({ message: 'Add email and password.' });
     }
 
     const [users] = await pool.query(
@@ -69,7 +71,7 @@ router.get('/profile', authRequired, async (req, res) => {
       [req.userId],
     );
     if (rows.length === 0) {
-      return res.status(404).json({ message: 'Utilizator inexistent' });
+      return res.status(404).json({ message: 'User does not exist' });
     }
     const u = rows[0];
     res.json({
@@ -91,7 +93,7 @@ router.post('/signup', async (req, res) => {
     const { full_name, email, location, password } = req.body;
 
     if (!full_name || !email || !location || !password) {
-      return res.status(400).json({ message: 'Completeaza toate campurile' });
+      return res.status(400).json({ message: 'Please complete all fields.' });
     }
 
     const hash = await bcrypt.hash(password, 10);
@@ -100,6 +102,18 @@ router.post('/signup', async (req, res) => {
       'INSERT INTO users (full_name, email, location, password) VALUES (?, ?, ?, ?)',
       [full_name, email, location, hash],
     );
+
+    await sendEmail({
+      to: email,
+      subject: 'Welcome to your Bookie account!',
+      html: `
+    <h2>Hello ${full_name}!</h2>
+    <p>Your registration was successful.</p>
+    <p>Thank you for choosing us!</p>
+    <br />
+    <p>Best regards,<br />Bookie.</p>
+  `,
+    });
 
     res.status(201).json({
       message: 'User created successfully',
@@ -110,19 +124,65 @@ router.post('/signup', async (req, res) => {
     });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
-      return res
-        .status(409)
-        .json({ message: 'Exista deja un cont cu acest email' });
+      return res.status(409).json({ message: 'Email already in use.' });
     }
     console.error(error);
     res.status(500).json({ message: 'Error creating user' });
   }
 });
 
-router.get('/:id', (req, res) => {
-  res.send(`Get User with ID ${req.params.id}`);
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    if (!email) {
+      return res
+        .status(400)
+        .json({ message: 'Please enter your email address.' });
+    }
+
+    const [users] = await pool.query(
+      'SELECT id, full_name, email FROM users WHERE email = ?',
+      [email],
+    );
+
+    const genericMessage =
+      'If an account exists for this email, we sent a temporary password.';
+
+    if (users.length === 0) {
+      return res.status(200).json({ message: genericMessage });
+    }
+
+    const user = users[0];
+    const tempPassword = crypto.randomBytes(6).toString('base64url');
+    const hash = await bcrypt.hash(tempPassword, 10);
+
+    await pool.query('UPDATE users SET password = ? WHERE id = ?', [
+      hash,
+      user.id,
+    ]);
+
+    await sendEmail({
+      to: user.email,
+      subject: 'Your temporary password',
+      html: `
+    <h2>Hello ${user.full_name}!</h2>
+    <p>Your temporary password is: ${tempPassword}</p>
+    <br />
+    <p>Best regards,<br />Bookie.</p>
+  `,
+    });
+
+    res.status(200).json({ message: genericMessage });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: 'Database error',
+    });
+  }
 });
-router.put('/:id', (req, res) => {
+
+router.put('profile', (req, res) => {
   res.send(`Update User with ID ${req.params.id}`);
 });
 router.delete('/:id', (req, res) => {

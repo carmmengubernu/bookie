@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../Button/Button';
+import ForgotPasssword from '../../Pages/ForgotPassword/ForgotPassword';
+import InputPassword from '../InputPassword/InputPassword';
 
 function SignInForm() {
   const inputClasses =
@@ -71,20 +73,17 @@ function SignInForm() {
           />
         </div>
 
-        <div className='flex flex-col gap-1.5'>
-          <label className='text-ink'>Password</label>
-          <input
-            type='password'
-            placeholder='••••••••••••'
-            className={inputClasses}
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-          />
-        </div>
+        <InputPassword
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          label='Password'
+          inputId='password'
+          placeholder='your password'
+        />
 
         <div className='flex items-center justify-between'>
           <a
-            href='#forgot'
+            href='/forgot-password'
             className='caption text-button-default hover:underline'>
             Forgot password?
           </a>
@@ -108,9 +107,17 @@ function SignInForm() {
           />
         </div>
 
-        <p className='caption text-muted-text'>
-          By continuing, you agree to our Terms and Privacy Policy.
-        </p>
+        <label
+          htmlFor='terms'
+          className='caption text-muted-text'>
+          By continuing, you agree to our{' '}
+          <a
+            href='/privacy-policy'
+            target='_blank'
+            className='underline'>
+            Terms of Service and Privacy Policy.
+          </a>
+        </label>
       </form>
     </div>
   );
