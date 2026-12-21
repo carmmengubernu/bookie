@@ -14,6 +14,7 @@ import RecipePage from './components/RecipePage/RecipePage';
 import PrivacyPolicy from './Pages/PrivacyPolicy/PrivacyPolicy';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
+import ForgotPasssword from './Pages/ForgotPassword/ForgotPassword';
 
 function Layout() {
   return (
@@ -40,6 +41,7 @@ const children = [
   { path: '/sign-in', element: <SignIn /> },
   { path: '/sign-up', element: <SignUp /> },
   { path: '/privacy-policy', element: <PrivacyPolicy /> },
+  { path: '/forgot-password', element: <ForgotPasssword /> },
 
   // protejate
   {

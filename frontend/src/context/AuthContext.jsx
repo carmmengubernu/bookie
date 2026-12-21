@@ -23,6 +23,11 @@ export function AuthProvider({ children }) {
         const res = await fetch('/api/users/profile', {
           headers: { Authorization: `Bearer ${token}` },
         });
+        if (res.status === 401) {
+          localStorage.removeItem('token');
+          setUser(guestState);
+          return;
+        }
         if (!res.ok) throw new Error('Token invalid');
         const data = await res.json();
         setUser({
@@ -32,7 +37,7 @@ export function AuthProvider({ children }) {
           isLoading: false,
         });
       } catch {
-        localStorage.removeItem('token');
+        console.error('loadUser failed:', err);
         setUser(guestState);
       }
     }
@@ -49,8 +54,28 @@ export function AuthProvider({ children }) {
     setUser(guestState);
   };
 
+  const updateUser = async (changes) => {
+    const token = localStorage.getItem('token');
+    const res = await fetch('/api/users/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(changes),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || 'Could not update profile');
+    }
+
+    setUser((prev) => ({ ...prev, userInfo: data }));
+    return data;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

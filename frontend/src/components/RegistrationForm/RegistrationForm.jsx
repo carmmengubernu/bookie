@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../Button/Button';
+import InputPassword from '../InputPassword/InputPassword';
 
 function RegistrationForm() {
-  const [form, setForm] = useState({ full_name: '', email: '', password: '' });
+  const [form, setForm] = useState({
+    full_name: '',
+    email: '',
+    location: '',
+    password: '',
+  });
   const [error, setError] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [accepted, setAccepted] = useState(false);
@@ -95,7 +101,7 @@ function RegistrationForm() {
         <div className='flex flex-col gap-1.5'>
           <label className='text-ink'>Location *</label>
           <input
-            type='location'
+            type='text'
             placeholder='Your location'
             className={inputClasses}
             value={form.location}
@@ -104,28 +110,26 @@ function RegistrationForm() {
         </div>
 
         <div className='flex flex-col gap-1.5'>
-          <label className='text-ink'>Password *</label>
-          <input
-            type='password'
-            placeholder='Create a password'
-            className={inputClasses}
+          <InputPassword
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
+            label='Password *'
+            inputId='password'
+            placeholder='Create a password'
+          />
+        </div>
+
+        <div className='flex flex-col gap-1.5'>
+          <InputPassword
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            label='Confirm password *'
+            inputId='confirm-password'
+            placeholder='Enter your password again'
           />
           <span className='caption text-muted-text'>
             Use at least 8 characters, with a number and a letter.
           </span>
-        </div>
-
-        <div className='flex flex-col gap-1.5'>
-          <label className='text-ink'>Confirm password *</label>
-          <input
-            type='password'
-            placeholder='Enter your password again'
-            className={inputClasses}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
         </div>
 
         <div className='flex items-center gap-3 my-2'>

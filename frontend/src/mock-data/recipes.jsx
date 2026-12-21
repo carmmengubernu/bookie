@@ -59,7 +59,7 @@ export const mockRecipes = [
     recipePrepTime: '10 mins',
     recipeCookingTime: '10 mins',
     recipeServings: '2 servings',
-    recipeCategories: ['Seafood', 'Healthy', 'Easy'],
+    recipeCategories: ['Seafood', 'Dinner', 'Easy'],
     recipeIngredients: [
       {
         id: 1,
@@ -131,7 +131,7 @@ export const mockRecipes = [
     recipePrepTime: '10 mins',
     recipeCookingTime: '15 mins',
     recipeServings: '2 servings',
-    recipeCategories: ['Vegetarian', 'Comfort Food', 'Easy'],
+    recipeCategories: ['Vegetarian', 'Easy'],
     recipeIngredients: [
       {
         id: 1,

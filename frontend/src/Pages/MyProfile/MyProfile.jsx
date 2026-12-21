@@ -1,24 +1,71 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SignIn from '../SignIn/SignIn';
 import ProfileCard from '../../components/ProfileCard/ProfileCard';
-import PersonalDetailsCard from '../../components/PersonalDetails/PersonalDetails';
+import PersonalDetails from '../../components/PersonalDetails/PersonalDetails';
 import Button from '../../components/Button/Button';
 import { useAuth } from '../../context/AuthContext';
 
 function MyProfile() {
   const navigate = useNavigate();
-  const isLoggedIn = true;
-  const { user, logout } = useAuth();
-  const firstName = user.userInfo?.fullName?.split(' ')[0];
+  const { user, logout, updateUser } = useAuth();
+  const firstName = user.userInfo?.full_name?.split(' ')[0];
 
-  if (!isLoggedIn) {
-    return <SignIn />;
-  }
+  const [form, setForm] = useState({
+    full_name: '',
+    email: '',
+    about_you: '',
+    location: '',
+    password: '',
+  });
+  const [status, setStatus] = useState({ type: '', text: '' });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user.userInfo) {
+      setForm({
+        full_name: user.userInfo.full_name ?? '',
+        email: user.userInfo.email ?? '',
+        about_you: user.userInfo.about_you ?? '',
+        location: user.userInfo.location ?? '',
+        password: '',
+      });
+    }
+  }, [user.userInfo]);
 
   const onLogOut = () => {
     logout();
     navigate('/sign-in');
+  };
+
+  const onSaveChanges = async () => {
+    setStatus({ type: '', text: '' });
+
+    if (!form.full_name.trim() || !form.location.trim()) {
+      setStatus({ type: 'error', text: 'Name and location are required.' });
+      return;
+    }
+    if (form.password && form.password.length < 8) {
+      setStatus({
+        type: 'error',
+        text: 'Password must have at least 8 characters.',
+      });
+      return;
+    }
+
+    const { password, ...rest } = form;
+    const payload = password ? { ...rest, password } : rest;
+
+    try {
+      setSaving(true);
+      await updateUser(payload);
+      setStatus({ type: 'success', text: 'Your changes were saved.' });
+      setForm((prev) => ({ ...prev, password: '' }));
+    } catch (err) {
+      setStatus({ type: 'error', text: err.message });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -40,15 +87,29 @@ function MyProfile() {
             </div>
           </div>
 
-          <div className='lg:col-span-2 flex flex-col gap-6'>
-            <PersonalDetailsCard />
+          <form
+            className='lg:col-span-2 flex flex-col gap-6'
+            onSubmit={(e) => e.preventDefault()}>
+            <PersonalDetails
+              form={form}
+              setForm={setForm}
+            />
+
+            {status.text && (
+              <p
+                className={
+                  status.type === 'error' ? 'text-red-500' : 'text-green-600'
+                }>
+                {status.text}
+              </p>
+            )}
 
             <div className='flex flex-wrap items-center gap-3 pt-1'>
               <Button
                 type='button'
                 style='default'
-                text='Save changes'
-                onClick={() => alert('Changes saved!')}
+                text={saving ? 'Saving...' : 'Save changes'}
+                onClick={onSaveChanges}
               />
               <Button
                 type='button'
@@ -57,7 +118,7 @@ function MyProfile() {
                 onClick={onLogOut}
               />
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>

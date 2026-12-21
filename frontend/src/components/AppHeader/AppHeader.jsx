@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 
 function AppHeader() {
   const { user } = useAuth();
-  const firstName = user.userInfo?.fullName?.split(' ')[0];
+  const firstName = user.userInfo?.full_name?.split(' ')[0];
   return (
     <div className=' hidden md:flex items-center justify-between border-b border-border p-6 text-button-default-disabled-text  bg-surface'>
       <p className='label'>Your everyday cooking companion</p>

@@ -5,7 +5,7 @@ function Button(props) {
     <button
       className={`button button--${props.style}`}
       type={props.type || 'button'}
-      onClick={(e) => props?.onClick(e)}
+      onClick={(e) => props.onClick(e)}
       disabled={props.disabled}>
       {props.text}
     </button>
