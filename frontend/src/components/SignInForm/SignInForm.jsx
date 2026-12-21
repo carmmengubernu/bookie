@@ -96,29 +96,29 @@ function SignInForm() {
           style='default'
           text='Log in'
         />
-
-        <div className='flex flex-col gap-2'>
-          <span className='caption text-muted-text'>New to the kitchen?</span>
-          <Button
-            type='button'
-            style='secondary'
-            text='Create an account'
-            onClick={() => navigate('/sign-up')}
-          />
-        </div>
-
-        <label
-          htmlFor='terms'
-          className='caption text-muted-text'>
-          By continuing, you agree to our{' '}
-          <a
-            href='/privacy-policy'
-            target='_blank'
-            className='underline'>
-            Terms of Service and Privacy Policy.
-          </a>
-        </label>
       </form>
+
+      <div className='flex flex-col gap-2'>
+        <span className='caption text-muted-text'>New to the kitchen?</span>
+        <Button
+          type='button'
+          style='secondary'
+          text='Create an account'
+          onClick={() => navigate('/sign-up')}
+        />
+      </div>
+
+      <label
+        htmlFor='terms'
+        className='caption text-muted-text'>
+        By continuing, you agree to our{' '}
+        <a
+          href='/privacy-policy'
+          target='_blank'
+          className='underline'>
+          Terms of Service and Privacy Policy.
+        </a>
+      </label>
     </div>
   );
 }

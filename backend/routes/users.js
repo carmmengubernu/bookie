@@ -51,6 +51,7 @@ router.post('/signin', async (req, res) => {
         id: user.id,
         full_name: user.full_name,
         email: user.email,
+        about_you: user.about_you,
         location: user.location,
         createdAt: user.created_at,
       },
