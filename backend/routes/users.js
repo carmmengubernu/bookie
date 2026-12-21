@@ -26,7 +26,7 @@ router.post('/signin', async (req, res) => {
     }
 
     const [users] = await pool.query(
-      'SELECT id, full_name, email, location, password, created_at FROM users WHERE email = ?',
+      'SELECT id, full_name, email, about_you, location, password, created_at FROM users WHERE email = ?',
       [email],
     );
 
@@ -49,7 +49,7 @@ router.post('/signin', async (req, res) => {
       token,
       user: {
         id: user.id,
-        fullName: user.full_name,
+        full_name: user.full_name,
         email: user.email,
         location: user.location,
         createdAt: user.created_at,
@@ -61,30 +61,6 @@ router.post('/signin', async (req, res) => {
     res.status(500).json({
       message: 'Database error',
     });
-  }
-});
-
-router.get('/profile', authRequired, async (req, res) => {
-  try {
-    const [rows] = await pool.query(
-      'SELECT id, full_name, email, location, about_you, created_at FROM users WHERE id = ?',
-      [req.userId],
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ message: 'User does not exist' });
-    }
-    const u = rows[0];
-    res.json({
-      id: u.id,
-      fullName: u.full_name,
-      email: u.email,
-      location: u.location,
-      aboutYou: u.about_you,
-      createdAt: u.created_at,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Database error' });
   }
 });
 
@@ -182,11 +158,95 @@ router.post('/forgot-password', async (req, res) => {
   }
 });
 
-router.put('profile', (req, res) => {
-  res.send(`Update User with ID ${req.params.id}`);
+router.get('/profile', authRequired, async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, full_name, email, location, about_you, created_at FROM users WHERE id = ?',
+      [req.userId],
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'User does not exist' });
+    }
+    const u = rows[0];
+    res.json({
+      id: u.id,
+      full_name: u.full_name,
+      email: u.email,
+      location: u.location,
+      about_you: u.about_you,
+      createdAt: u.created_at,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Database error' });
+  }
 });
-router.delete('/:id', (req, res) => {
-  res.send(`Delete User with ID ${req.params.id}`);
+
+router.put('/profile', authRequired, async (req, res) => {
+  try {
+    const full_name = req.body.full_name?.trim();
+    const email = req.body.email?.trim().toLowerCase();
+    const location = req.body.location?.trim();
+    const about_you = req.body.about_you?.trim() ?? '';
+    const { password, currentPassword } = req.body;
+
+    if (!full_name || !email || !location) {
+      return res.status(400).json({ message: 'Please complete all fields.' });
+    }
+
+    let newHash = null;
+    if (password) {
+      if (password.length < 8) {
+        return res
+          .status(400)
+          .json({ message: 'Password must have at least 8 characters.' });
+      }
+      if (!currentPassword) {
+        return res
+          .status(400)
+          .json({ message: 'Enter your current password.' });
+      }
+      const [rows] = await pool.query(
+        'SELECT password FROM users WHERE id = ?',
+        [req.userId],
+      );
+      const ok = await bcrypt.compare(currentPassword, rows[0].password);
+      if (!ok) {
+        return res
+          .status(401)
+          .json({ message: 'Current password is incorrect.' });
+      }
+      newHash = await bcrypt.hash(password, 10);
+    }
+
+    const [result] = await pool.query(
+      'UPDATE users SET full_name = ?, email = ?, about_you = ?, location = ? WHERE id = ?',
+      [full_name, email, about_you, location, req.userId],
+    );
+    if (newHash) {
+      await pool.query('UPDATE users SET password = ? WHERE id = ?', [
+        newHash,
+        req.userId,
+      ]);
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, full_name, email, location, about_you, created_at FROM users WHERE id = ?',
+      [req.userId],
+    );
+    const u = rows[0];
+    res.status(200).json({
+      id: u.id,
+      full_name: u.full_name,
+      email: u.email,
+      location: u.location,
+      about_you: u.about_you,
+      createdAt: u.created_at,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Database error' });
+  }
 });
 
 module.exports = router;

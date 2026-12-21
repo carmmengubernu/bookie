@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 
 function ProfileCard() {
   const { user } = useAuth();
-  const initials = user.userInfo?.fullName
+  const initials = user.userInfo?.full_name
     .split(' ')
     .map((part) => part[0])
     .join('')
@@ -20,7 +20,7 @@ function ProfileCard() {
       </div>
 
       <div className='flex flex-col gap-6'>
-        <h2>{user.userInfo?.fullName}</h2>
+        <h2>{user.userInfo?.full_name}</h2>
         <p className='body text-muted-text'>{user.userInfo?.location}</p>
         <span className='caption text-muted-text'>
           Cooking with Bookie since {yearJoined}

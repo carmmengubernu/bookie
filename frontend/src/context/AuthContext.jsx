@@ -23,6 +23,11 @@ export function AuthProvider({ children }) {
         const res = await fetch('/api/users/profile', {
           headers: { Authorization: `Bearer ${token}` },
         });
+        if (res.status === 401) {
+          localStorage.removeItem('token');
+          setUser(guestState);
+          return;
+        }
         if (!res.ok) throw new Error('Token invalid');
         const data = await res.json();
         setUser({
@@ -32,7 +37,7 @@ export function AuthProvider({ children }) {
           isLoading: false,
         });
       } catch {
-        localStorage.removeItem('token');
+        console.error('loadUser failed:', err);
         setUser(guestState);
       }
     }

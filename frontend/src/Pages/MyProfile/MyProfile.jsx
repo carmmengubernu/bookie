@@ -9,12 +9,12 @@ import { useAuth } from '../../context/AuthContext';
 function MyProfile() {
   const navigate = useNavigate();
   const { user, logout, updateUser } = useAuth();
-  const firstName = user.userInfo?.fullName?.split(' ')[0];
+  const firstName = user.userInfo?.full_name?.split(' ')[0];
 
   const [form, setForm] = useState({
-    fullName: '',
+    full_name: '',
     email: '',
-    aboutYou: '',
+    about_you: '',
     location: '',
     password: '',
   });
@@ -24,9 +24,9 @@ function MyProfile() {
   useEffect(() => {
     if (user.userInfo) {
       setForm({
-        fullName: user.userInfo.fullName ?? '',
+        full_name: user.userInfo.full_name ?? '',
         email: user.userInfo.email ?? '',
-        aboutYou: user.userInfo.aboutYou ?? '',
+        about_you: user.userInfo.about_you ?? '',
         location: user.userInfo.location ?? '',
         password: '',
       });
@@ -41,8 +41,8 @@ function MyProfile() {
   const onSaveChanges = async () => {
     setStatus({ type: '', text: '' });
 
-    if (!form.fullName.trim() || !form.email.trim()) {
-      setStatus({ type: 'error', text: 'Name and email are required.' });
+    if (!form.full_name.trim() || !form.location.trim()) {
+      setStatus({ type: 'error', text: 'Name and location are required.' });
       return;
     }
     if (form.password && form.password.length < 8) {

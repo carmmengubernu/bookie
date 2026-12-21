@@ -18,15 +18,15 @@ function PersonalDetails({ form, setForm }) {
       <div className='flex flex-col gap-6'>
         <div className='flex flex-col gap-1.5'>
           <label
-            htmlFor='fullName'
+            htmlFor='full_name'
             className='text-ink'>
-            Full name
+            Full name *
           </label>
           <input
-            id='fullName'
+            id='full_name'
             type='text'
-            value={form.fullName}
-            onChange={onChange('fullName')}
+            value={form.full_name}
+            onChange={onChange('full_name')}
             placeholder='Your full name'
             className={inputClasses}
           />
@@ -39,6 +39,8 @@ function PersonalDetails({ form, setForm }) {
             Email address
           </label>
           <input
+            disabled
+            readOnly
             id='email'
             type='email'
             value={form.email}
@@ -46,9 +48,6 @@ function PersonalDetails({ form, setForm }) {
             placeholder='you@example.com'
             className={inputClasses}
           />
-          <span className='caption text-muted-text'>
-            Your email is private and never shown on recipes.
-          </span>
         </div>
 
         <div className='flex flex-col gap-1.5'>
@@ -60,8 +59,8 @@ function PersonalDetails({ form, setForm }) {
           <textarea
             id='about'
             rows={4}
-            value={form.aboutYou}
-            onChange={onChange('aboutYou')}
+            value={form.about_you}
+            onChange={onChange('about_you')}
             placeholder='Tell others a little about how you cook...'
             className={`${inputClasses} resize-none`}
           />
@@ -71,7 +70,7 @@ function PersonalDetails({ form, setForm }) {
           <label
             htmlFor='location'
             className='text-ink'>
-            Location
+            Location *
           </label>
           <input
             id='location'
@@ -84,11 +83,18 @@ function PersonalDetails({ form, setForm }) {
         </div>
 
         <InputPassword
+          value={form.currentPassword}
+          onChange={onChange('currentPassword')}
+          label='Current password'
+          inputId='current-password'
+          placeholder='Required only to change your password'
+        />
+        <InputPassword
           value={form.password}
           onChange={onChange('password')}
-          label='Reset Password'
-          inputId='reset-password'
-          placeholder='new-password'
+          label='New password'
+          inputId='password'
+          placeholder='Leave empty to keep current'
         />
       </div>
     </div>
